@@ -13,6 +13,7 @@
             <a href="dashboard.html">Overview</a>
             <a href="inventory.html" class="active">Inventory</a>
             <a href="reports.html">Reports</a>
+            <a href="account.html">Account</a>
         </div>
         <div class="nav-user">
             <div class="nav-user-text">
@@ -23,23 +24,111 @@
         </div>
     </nav>
 
-    <!-- Nicholas - Task 2.12: placeholder page layout -->
+    <!-- Anuska - Sprint 3, Task 5.7 -->
     <main class="dashboard-container">
         <h1>Inventory</h1>
-        <p>Track what you have on hand and get alerted before you run out.</p>
+        <p>Track your inventory and check stock levels.</p>
 
-        <section class="placeholder-card">
-            <span class="coming-soon-badge">Coming in Sprint 2</span>
-            <h2>What this page will do</h2>
-            <ul>
-                <li>Current stock levels for every item</li>
-                <li>Low stock alerts and reorder reminders</li>
-                <li>Manual adjustments, with owner approval for employee changes</li>
-            </ul>
+        <section class="inventory-filters">
+            <label for="searchInput">Search items:</label>
+            <input type="text" id="searchInput"
+                   placeholder="Search by item name">
+
+            <label for="categoryFilter">Category:</label>
+            <select id="categoryFilter">
+                <option value="all">All Categories</option>
+                <option value="Beverages">Beverages</option>
+                <option value="Snacks">Snacks</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label for="stockFilter">Stock:</label>
+            <select id="stockFilter">
+                <option value="all">All Items</option>
+                <option value="low">Low Stock</option>
+            </select>
+        </section>
+
+        <section class="inventory-section">
+            <h2>Inventory Items</h2>
+
+            <table class="inventory-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Item Name</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col">Reorder Point</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="inventoryBody"></tbody>
+            </table>
         </section>
     </main>
 
     <script src="nav.js"></script>
     <script src="logout.js"></script>
+
+    <script>
+        // Temporary data for testing the inventory page
+        const items = [
+            { id: 1, name: "Water", category: "Beverages", quantity: 50, reorderPoint: 10 },
+            { id: 2, name: "Coke", category: "Beverages", quantity: 8, reorderPoint: 10 },
+            { id: 3, name: "Chips", category: "Snacks", quantity: 25, reorderPoint: 10 },
+            { id: 4, name: "Cookies", category: "Snacks", quantity: 5, reorderPoint: 10 },
+            { id: 5, name: "Paper Cups", category: "Other", quantity: 30, reorderPoint: 15 }
+        ];
+
+        function displayInventory() {
+            const search = document.getElementById("searchInput").value.toLowerCase();
+            const category = document.getElementById("categoryFilter").value;
+            const stock = document.getElementById("stockFilter").value;
+            const table = document.getElementById("inventoryBody");
+
+            table.innerHTML = "";
+
+            const filteredItems = items.filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(search);
+                const matchesCategory = category === "all" || item.category === category;
+                const isLowStock = item.quantity <= item.reorderPoint;
+                const matchesStock = stock === "all" || isLowStock;
+
+                return matchesSearch && matchesCategory && matchesStock;
+            });
+
+            if (filteredItems.length === 0) {
+                table.innerHTML = '<tr><td colspan="5">No items found.</td></tr>';
+                return;
+            }
+
+            filteredItems.forEach(item => {
+                const lowStock = item.quantity <= item.reorderPoint;
+                const status = lowStock ? "Low Stock" : "In Stock";
+                const statusClass = lowStock ? "low-stock" : "in-stock";
+
+                table.innerHTML += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.category}</td>
+                        <td>${item.quantity}</td>
+                        <td>${item.reorderPoint}</td>
+                        <td><span class="${statusClass}">${status}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        document.getElementById("searchInput")
+            .addEventListener("input", displayInventory);
+
+        document.getElementById("categoryFilter")
+            .addEventListener("change", displayInventory);
+
+        document.getElementById("stockFilter")
+            .addEventListener("change", displayInventory);
+
+        displayInventory();
+    </script>
 </body>
 </html>
