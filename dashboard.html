@@ -6,7 +6,9 @@
     <title>OmniStat Dashboard</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="sales-intelligence.css">
-<link rel="stylesheet" href="forecast-preview.css">
+    <link rel="stylesheet" href="forecast-preview.css">
+    <!-- Nicholas - Task 5.10: inventory card styles -->
+    <link rel="stylesheet" href="inventory-summary.css">
 </head>
 <body class="app-page si-page">
     <nav class="top-nav">
@@ -157,7 +159,23 @@
     <p class="si-disclaimer">Order count, average order value, profit margin, inventory replenishment and customer retention require additional source data and are intentionally not estimated.</p>
   </div>
 </section>
-
+        <!-- Nicholas - Task 5.10: Inventory Items card with low stock alert -->
+        <section id="inventory-summary" class="si-card si-panel" aria-labelledby="inv-summary-title">
+            <div class="inv-summary-head">
+                <div>
+                    <h2 id="inv-summary-title">Inventory Items</h2>
+                    <p class="si-subtitle">Stock on hand and items at or below their reorder point</p>
+                </div>
+                <a href="inventory.html">Manage inventory</a>
+            </div>
+            <div class="inv-summary-stats">
+                <div><span>Items tracked</span><strong id="inv-summary-count">…</strong></div>
+                <div><span>Low stock</span><strong id="inv-summary-low">…</strong></div>
+            </div>
+            <p id="inv-summary-status" role="status" aria-live="polite">Loading inventory…</p>
+            <ul id="inv-summary-list"></ul>
+        </section>
+        
         <h1>OmniStat Dashboard</h1>
         <p>Welcome to your business dashboard!</p>
 
@@ -330,5 +348,7 @@
 <script src="dashboard.js"></script>
     <script src="sales-intelligence.js"></script>
 <script src="forecast-preview.js" defer></script>
+<!-- Nicholas - Task 5.10: inventory card -->
+<script src="inventory-summary.js"></script>
 </body>
 </html>
