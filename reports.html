@@ -105,22 +105,76 @@
     <h2>Export Reports</h2>
     <p>Download your sales and inventory reports as CSV files.</p>
 
-    <button type="button" id="exportSalesButton" disabled>
+    <button type="button" id="exportSalesButton">
         Export Sales CSV
     </button>
 
-    <button type="button" id="exportInventoryButton" disabled>
+    <button type="button" id="exportInventoryButton">
         Export Inventory CSV
     </button>
 
-    <p id="exportMessage" role="status">
-        CSV export will be available once the backend is connected.
-    </p>
+   <p id="exportMessage" role="status"></p>
 </section>
     </main>
+<script src="nav.js"></script>
+<script src="logout.js"></script>
+<script src="reports-analytics.js" defer></script>
 
-    <script src="nav.js"></script>
-    <script src="logout.js"></script>
-    <script src="reports-analytics.js" defer></script>
+<script>
+   
+    // Anuska - Sprint 3, Task 6.4
+    async function exportReport(report) {
+        const message = document.getElementById("exportMessage");
+        const authToken = localStorage.getItem("token");
+        const days = document.getElementById("si-range").value;
+
+        if (!authToken) {
+            window.location.replace("signin.html");
+            return;
+        }
+
+        message.textContent = "Downloading report...";
+
+        try {
+            const response = await fetch(
+                `/api/reports/export?report=${report}&days=${days}`,
+                {
+                    headers: {
+                        "Authorization": "Bearer " + authToken
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to export report.");
+            }
+
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            const disposition = response.headers.get("Content-Disposition");
+            const filename = disposition?.match(/filename="([^"]+)"/);
+
+            link.href = url;
+            link.download = filename ? filename[1] : `omnistat_${report}.csv`;
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            message.textContent = "Report downloaded successfully.";
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    }
+
+    document.getElementById("exportSalesButton")
+        .addEventListener("click", () => exportReport("sales"));
+
+    document.getElementById("exportInventoryButton")
+        .addEventListener("click", () => exportReport("inventory"));
+</script>
 </body>
 </html>
