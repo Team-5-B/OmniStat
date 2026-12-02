@@ -6,6 +6,7 @@
     <title>Reports - OmniStat</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="sales-intelligence.css">
+<link rel="stylesheet" href="daily-reconciliation.css">
 </head>
 <body class="app-page">
 
@@ -15,6 +16,7 @@
             <a href="dashboard.html">Overview</a>
             <a href="inventory.html">Inventory</a>
             <a href="reports.html" class="active">Reports</a>
+            <a href="account.html">Account</a>
         </div>
         <div class="nav-user">
             <div class="nav-user-text">
@@ -26,6 +28,7 @@
     </nav>
 
     <main class="dashboard-container">
+
 <!-- Sprint 3 Task 6.3: detailed sales analytics. -->
 <section id="sales-intelligence" class="si-shell" aria-labelledby="si-title">
   <header class="si-hero">
@@ -42,12 +45,14 @@
       </select>
     </div>
   </header>
+
   <div class="si-status" id="si-status" role="status" aria-live="polite">Loading your sales data…</div>
 
   <section class="si-empty" id="si-empty" hidden>
     <h2>No sales in this period yet</h2>
     <p id="si-empty-period">Upload a POS report or choose a longer period to start exploring your sales.</p>
   </section>
+
   <div class="si-content" id="si-content" hidden>
     <section class="si-panel-grid">
       <article class="si-card si-panel" aria-labelledby="si-mix-title">
@@ -55,51 +60,95 @@
         <p class="si-subtitle">How product categories contribute to positive net sales</p>
         <div class="si-legend-row">
           <div class="si-donut" id="si-donut" role="img" aria-label="Sales distribution by category">
-            <div class="si-donut-label"><strong id="si-donut-total">—</strong><span>Total Net Sales</span></div>
+            <div class="si-donut-label">
+              <strong id="si-donut-total">—</strong>
+              <span>Total Net Sales</span>
+            </div>
           </div>
           <ul class="si-category-legend" id="si-category-legend"></ul>
         </div>
         <p class="si-footer-note" id="si-category-note"></p>
       </article>
+
       <article class="si-card si-panel" aria-labelledby="si-products-title">
         <div class="si-table-head">
-          <div><h2 id="si-products-title">Top Selling Products</h2><p class="si-subtitle">Rankings from real uploaded sales, not inventory estimates</p></div>
-          <label for="si-ranking"><span class="si-subtitle">Rank by </span><select id="si-ranking"><option value="revenue">Net revenue</option><option value="units">Units sold</option></select></label>
+          <div>
+            <h2 id="si-products-title">Top Selling Products</h2>
+            <p class="si-subtitle">Rankings from real uploaded sales, not inventory estimates</p>
+          </div>
+          <label for="si-ranking">
+            <span class="si-subtitle">Rank by </span>
+            <select id="si-ranking">
+              <option value="revenue">Net revenue</option>
+              <option value="units">Units sold</option>
+            </select>
+          </label>
         </div>
         <div class="si-table-wrap">
-          <table class="si-table"><thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Units</th><th scope="col">Net Sales</th><th scope="col">Revenue Share</th><th scope="col">Growth*</th></tr></thead><tbody id="si-products-body"></tbody></table>
+          <table class="si-table">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Category</th>
+                <th scope="col">Units</th>
+                <th scope="col">Net Sales</th>
+                <th scope="col">Revenue Share</th>
+                <th scope="col">Growth*</th>
+              </tr>
+            </thead>
+            <tbody id="si-products-body"></tbody>
+          </table>
         </div>
         <p class="si-footer-note">*Product growth is shown only where the previous period has a positive revenue baseline.</p>
       </article>
     </section>
+
     <section class="si-panel-grid">
       <article class="si-card si-panel" aria-labelledby="si-insights-title">
         <h2 id="si-insights-title">Business Insights</h2>
         <p class="si-subtitle">Data-driven observations to guide your decisions</p>
         <ul class="si-insights" id="si-insights"></ul>
       </article>
+
       <article class="si-card si-panel" aria-labelledby="si-slow-title">
-      <h2 id="si-slow-title">Low-Volume Products to Review</h2>
-      <p class="si-subtitle">Products appearing in uploaded sales with the fewest positive net units. Not proof of excess inventory or low demand.</p>
-      <ul class="si-mini-list" id="si-slow-movers"></ul>
+        <h2 id="si-slow-title">Low-Volume Products to Review</h2>
+        <p class="si-subtitle">Products appearing in uploaded sales with the fewest positive net units. Not proof of excess inventory or low demand.</p>
+        <ul class="si-mini-list" id="si-slow-movers"></ul>
       </article>
     </section>
+
     <section class="si-panel-grid" style="margin-top:17px;">
       <article class="si-card si-panel" aria-labelledby="si-category-performance-title">
         <h2 id="si-category-performance-title">Category Performance Comparison</h2>
         <p class="si-subtitle">Net sales and change versus the preceding equal-length period</p>
-        <div class="si-table-wrap"><table class="si-table"><thead><tr><th scope="col">Category</th><th scope="col">Net Units</th><th scope="col">Net Sales</th><th scope="col">Prior Sales</th><th scope="col">Growth</th></tr></thead><tbody id="si-category-body"></tbody></table></div>
+        <div class="si-table-wrap">
+          <table class="si-table">
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col">Net Units</th>
+                <th scope="col">Net Sales</th>
+                <th scope="col">Prior Sales</th>
+                <th scope="col">Growth</th>
+              </tr>
+            </thead>
+            <tbody id="si-category-body"></tbody>
+          </table>
+        </div>
       </article>
+
       <article class="si-card si-panel" aria-labelledby="si-weekday-title">
         <h2 id="si-weekday-title">Day-of-Week Performance</h2>
         <p class="si-subtitle">Average net sales per calendar day, including zero-sales days</p>
         <div id="si-weekday-bars" class="si-weekday-bars"></div>
       </article>
     </section>
+
     <p class="si-disclaimer" id="si-updated"></p>
     <p class="si-disclaimer">Order count, average order value, profit margin, inventory replenishment and customer retention require additional source data and are intentionally not estimated.</p>
   </div>
 </section>
+
 <!-- Anuska - Sprint 3, Task 6.4 -->
 <section class="report-export">
     <h2>Export Reports</h2>
@@ -113,15 +162,77 @@
         Export Inventory CSV
     </button>
 
-   <p id="exportMessage" role="status"></p>
+    <p id="exportMessage" role="status"></p>
 </section>
-    </main>
+
+<section id="daily-reconciliation">
+  <h2>Daily Revenue Investigation</h2>
+  <p>Compare stored daily reports with the original sales records.</p>
+
+  <form id="rd-form">
+    <label for="rd-day">Reporting day</label>
+    <input id="rd-day" type="date" required>
+    <button type="submit">Investigate</button>
+  </form>
+
+  <p id="rd-message" role="status">
+    Choose a reporting day.
+  </p>
+
+  <div id="rd-results" hidden>
+    <div class="rd-summary">
+      <article>
+        <span>Stored daily total</span>
+        <strong id="rd-stored">—</strong>
+      </article>
+      <article>
+        <span>Recomputed net revenue</span>
+        <strong id="rd-calculated">—</strong>
+      </article>
+      <article>
+        <span>Signed difference</span>
+        <strong id="rd-difference">—</strong>
+      </article>
+      <article>
+        <span>Status</span>
+        <strong id="rd-status">—</strong>
+      </article>
+    </div>
+
+    <p id="rd-explanation"></p>
+
+    <div class="rd-table-wrapper">
+      <table class="rd-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Net units</th>
+            <th>Net revenue</th>
+            <th>Import batch</th>
+            <th>Source record</th>
+          </tr>
+        </thead>
+        <tbody id="rd-records"></tbody>
+      </table>
+    </div>
+
+    <div class="rd-pager">
+      <button id="rd-prev" type="button">Previous</button>
+      <span id="rd-page"></span>
+      <button id="rd-next" type="button">Next</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
 <script src="nav.js"></script>
 <script src="logout.js"></script>
 <script src="reports-analytics.js" defer></script>
+<script src="daily-reconciliation.js" defer></script>
 
 <script>
-   
     // Anuska - Sprint 3, Task 6.4
     async function exportReport(report) {
         const message = document.getElementById("exportMessage");
@@ -176,5 +287,6 @@
     document.getElementById("exportInventoryButton")
         .addEventListener("click", () => exportReport("inventory"));
 </script>
+
 </body>
 </html>
