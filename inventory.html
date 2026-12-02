@@ -11,7 +11,7 @@
         <a href="dashboard.html" class="nav-brand">OmniStat</a>
         <div class="nav-links">
             <a href="dashboard.html">Overview</a>
-            <a href="inventory.html" class="active">Inventory</a>
+            <a href="inventory.html" class="active" aria-current="page">Inventory</a>
             <a href="reports.html">Reports</a>
             <a href="account.html">Account</a>
         </div>
@@ -24,23 +24,359 @@
         </div>
     </nav>
 
-    <!-- Nicholas - Task 2.12: placeholder page layout -->
-    <main class="dashboard-container">
+    <!-- Anuska - Sprint 3, Task 5.7 -->
+    <main class="dashboard-container inventory-page">
         <h1>Inventory</h1>
-        <p>Track what you have on hand and get alerted before you run out.</p>
+        <p>Track your inventory and check stock levels.</p>
+        <button type="button" id="addItemButton">Add Item</button>
 
-        <section class="placeholder-card">
-            <span class="coming-soon-badge">Coming in Sprint 2</span>
-            <h2>What this page will do</h2>
-            <ul>
-                <li>Current stock levels for every item</li>
-                <li>Low stock alerts and reorder reminders</li>
-                <li>Manual adjustments, with owner approval for employee changes</li>
-            </ul>
+        <section id="itemFormSection" hidden>
+            <h2 id="formTitle">Add Item</h2>
+            <form id="itemForm">
+                <div class="inventory-field">
+                    <label for="itemName">Item Name</label>
+                    <input type="text" id="itemName" required>
+                </div>
+                <div class="inventory-field">
+                    <label for="itemCategory">Category</label>
+                    <select id="itemCategory" required>
+                        <option value="Beverages">Beverages</option>
+                        <option value="Snacks">Snacks</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="inventory-field">
+                    <label for="itemQuantity">Quantity</label>
+                    <input type="number" id="itemQuantity" min="0" required>
+                </div>
+                <div class="inventory-field">
+                    <label for="itemReorder">Reorder Point</label>
+                    <input type="number" id="itemReorder" min="0" required>
+                </div>
+                <div class="inventory-form-actions">
+                    <button type="submit">Save Item</button>
+                    <button type="button" id="cancelButton">Cancel</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="inventory-filters" aria-label="Inventory filters">
+            <div class="inventory-field">
+                <label for="searchInput">Search items</label>
+                <input type="text" id="searchInput" placeholder="Search by item name">
+            </div>
+            <div class="inventory-field">
+                <label for="categoryFilter">Category</label>
+                <select id="categoryFilter">
+                    <option value="all">All Categories</option>
+                    <option value="Beverages">Beverages</option>
+                    <option value="Snacks">Snacks</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="inventory-field">
+                <label for="stockFilter">Stock</label>
+                <select id="stockFilter">
+                    <option value="all">All Items</option>
+                    <option value="low">Low Stock</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="inventory-section">
+            <h2 id="inventory-items-title">Inventory Items</h2>
+            <div class="inventory-table-scroll" tabindex="0" role="region" aria-labelledby="inventory-items-title">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Item Name</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Reorder Point</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryBody"></tbody>
+                </table>
+            </div>
         </section>
     </main>
 
     <script src="nav.js"></script>
     <script src="logout.js"></script>
+
+    <script>
+       
+<script>
+    // Anuska - Sprint 3, Tasks 5.7 and 5.8
+    // Inventory connected to backend API
+
+    let items = [];
+    let editingId = null;
+    let isOwner = false;
+
+    const authToken = localStorage.getItem("token");
+    const form = document.getElementById("itemForm");
+    const formSection = document.getElementById("itemFormSection");
+    const addButton = document.getElementById("addItemButton");
+
+    addButton.hidden = true;
+
+    async function inventoryRequest(url, method = "GET", data = null) {
+        const options = {
+            method: method,
+            headers: {
+                "Authorization": "Bearer " + authToken,
+                "Content-Type": "application/json"
+            }
+        };
+
+        if (data !== null) {
+            options.body = JSON.stringify(data);
+        }
+
+        const response = await fetch(url, options);
+
+        if (response.status === 401) {
+            window.location.replace("signin.html");
+            throw new Error("Please sign in again.");
+        }
+
+        if (!response.ok) {
+            const error = await response.json().catch(() => ({}));
+            throw new Error(
+                typeof error.detail === "string"
+                    ? error.detail
+                    : "Unable to complete inventory request."
+            );
+        }
+
+        if (response.status === 204) {
+            return null;
+        }
+
+        return response.json();
+    }
+
+    // Load real inventory from the database
+    async function loadInventory() {
+        try {
+            const data = await inventoryRequest("/api/inventory");
+            items = data.items;
+            displayInventory();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    // Display inventory with search and filters
+    function displayInventory() {
+        const search = document.getElementById("searchInput").value.toLowerCase();
+        const category = document.getElementById("categoryFilter").value;
+        const stock = document.getElementById("stockFilter").value;
+        const table = document.getElementById("inventoryBody");
+
+        table.innerHTML = "";
+
+        const filteredItems = items.filter(item => {
+            const matchesSearch = item.item_name.toLowerCase().includes(search);
+            const matchesCategory = category === "all" || item.category === category;
+            const matchesStock = stock === "all" ||
+                item.current_stock <= item.reorder_point;
+
+            return matchesSearch && matchesCategory && matchesStock;
+        });
+
+        if (filteredItems.length === 0) {
+            table.innerHTML = '<tr><td colspan="6">No items found.</td></tr>';
+            return;
+        }
+
+        filteredItems.forEach(item => {
+            const row = table.insertRow();
+            const lowStock = item.current_stock <= item.reorder_point;
+
+            row.insertCell().textContent = item.item_name;
+            row.insertCell().textContent = item.category || "Other";
+            row.insertCell().textContent = item.current_stock;
+            row.insertCell().textContent = item.reorder_point;
+
+            const status = row.insertCell();
+            const badge = document.createElement("span");
+
+            badge.textContent = lowStock ? "Low Stock" : "In Stock";
+            badge.className = lowStock ? "low-stock" : "in-stock";
+            status.appendChild(badge);
+
+            const actions = row.insertCell();
+            actions.className = "inventory-row-actions";
+
+            if (isOwner) {
+                const editButton = document.createElement("button");
+                editButton.textContent = "Edit";
+                editButton.type = "button";
+                editButton.onclick = () => editItem(item.id);
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.type = "button";
+                deleteButton.onclick = () => deleteItem(item.id);
+
+                actions.append(editButton, deleteButton);
+            } else {
+                actions.textContent = "View only";
+            }
+        });
+    }
+
+    // Open add item form
+    addButton.addEventListener("click", () => {
+        editingId = null;
+        form.reset();
+        document.getElementById("formTitle").textContent = "Add Item";
+        formSection.hidden = false;
+    });
+
+    // Open edit item form
+    function editItem(id) {
+        const item = items.find(item => item.id === id);
+
+        if (!item || !isOwner) return;
+
+        editingId = id;
+
+        document.getElementById("formTitle").textContent = "Edit Item";
+        document.getElementById("itemName").value = item.item_name;
+
+        const categorySelect = document.getElementById("itemCategory");
+        const category = item.category || "Other";
+
+        if (!Array.from(categorySelect.options).some(option => option.value === category)) {
+            categorySelect.add(new Option(category, category));
+        }
+
+        categorySelect.value = category;
+        document.getElementById("itemQuantity").value = item.current_stock;
+        document.getElementById("itemReorder").value = item.reorder_point;
+
+        formSection.hidden = false;
+    }
+
+    // Add or update an item through the backend
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (!isOwner) return;
+
+        const name = document.getElementById("itemName").value.trim();
+        const category = document.getElementById("itemCategory").value;
+        const quantity = Number(document.getElementById("itemQuantity").value);
+        const reorderPoint = Number(document.getElementById("itemReorder").value);
+
+        if (!name || !Number.isInteger(quantity) ||
+            !Number.isInteger(reorderPoint) ||
+            quantity < 0 || reorderPoint < 0) {
+            alert("Please enter valid item details.");
+            return;
+        }
+
+        const data = {
+            item_name: name,
+            category: category,
+            current_stock: quantity,
+            reorder_point: reorderPoint
+        };
+
+        const saveButton = form.querySelector('button[type="submit"]');
+        saveButton.disabled = true;
+
+        try {
+            if (editingId === null) {
+                await inventoryRequest("/api/inventory", "POST", data);
+            } else {
+                await inventoryRequest(
+                    "/api/inventory/" + encodeURIComponent(editingId),
+                    "PATCH",
+                    data
+                );
+            }
+
+            closeForm();
+            await loadInventory();
+
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
+
+    // Delete item from the database
+    async function deleteItem(id) {
+        if (!isOwner) return;
+
+        if (!confirm("Are you sure you want to delete this item?")) {
+            return;
+        }
+
+        try {
+            await inventoryRequest(
+                "/api/inventory/" + encodeURIComponent(id),
+                "DELETE"
+            );
+
+            if (editingId === id) {
+                closeForm();
+            }
+
+            await loadInventory();
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    function closeForm() {
+        form.reset();
+        formSection.hidden = true;
+        editingId = null;
+    }
+
+    document.getElementById("cancelButton")
+        .addEventListener("click", closeForm);
+
+    document.getElementById("searchInput")
+        .addEventListener("input", displayInventory);
+
+    document.getElementById("categoryFilter")
+        .addEventListener("change", displayInventory);
+
+    document.getElementById("stockFilter")
+        .addEventListener("change", displayInventory);
+
+    // Check user role and load inventory
+    async function initializeInventory() {
+        if (!authToken) {
+            window.location.replace("signin.html");
+            return;
+        }
+
+        try {
+            const user = await inventoryRequest("/api/auth/me");
+
+            isOwner = user.role === "owner";
+            addButton.hidden = !isOwner;
+
+            await loadInventory();
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    initializeInventory();
+</script>
+
 </body>
 </html>
