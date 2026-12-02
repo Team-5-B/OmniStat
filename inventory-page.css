@@ -1,0 +1,9 @@
+/* Nicholas - Task 5.11: + and - count buttons on the inventory table */
+.count-button { width: 28px; height: 28px; border: 1px solid #cfdbef; border-radius: 6px; background: white; color: #18315f; font-size: 16px; font-weight: 700; cursor: pointer; }
+.count-button:hover:not(:disabled) { background: #eef3fd; }
+.count-button:disabled { opacity: .4; cursor: not-allowed; }
+.count-value { display: inline-block; min-width: 36px; text-align: center; font-weight: 700; }
+
+/* Task 5.8: success and error messages */
+.dashboard-container > .inventory-message { min-height: 20px; margin: 10px 0; color: #137344; }
+.dashboard-container > .inventory-error { color: #b42318; }
