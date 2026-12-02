@@ -333,3 +333,120 @@ body.app-page {
     color: #555;
     line-height: 1.8;
 }
+
+/* Sprint 3: inventory and reports */
+.inventory-page .inventory-filters,
+.inventory-page .inventory-section,
+.inventory-page #itemFormSection {
+    margin-top: 20px;
+    padding: clamp(16px, 3vw, 24px);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 4px 12px var(--shadow);
+}
+
+.inventory-filters,
+.inventory-page #itemForm {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 16px;
+}
+
+.inventory-field {
+    display: grid;
+    gap: 6px;
+}
+
+.inventory-field label {
+    font-weight: 600;
+}
+
+.inventory-field input,
+.inventory-field select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+}
+
+.inventory-page h2 {
+    margin-bottom: 12px;
+}
+
+.inventory-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    grid-column: 1 / -1;
+}
+
+.inventory-table-scroll {
+    overflow-x: auto;
+}
+
+.inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.inventory-table th,
+.inventory-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.inventory-table th {
+    background: var(--subtle);
+}
+
+.inventory-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.inventory-table .low-stock,
+.inventory-table .in-stock {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: .875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.inventory-table .low-stock {
+    color: #854d0e;
+    background: #fef3c7;
+}
+
+.inventory-table .in-stock {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.inventory-row-actions {
+    white-space: nowrap;
+}
+
+.inventory-row-actions button + button {
+    margin-left: 6px;
+}
+
+.inventory-page button {
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: var(--primary);
+    color: var(--surface);
+    font: inherit;
+    cursor: pointer;
+}
+
+.inventory-page .inventory-row-actions button,
+.inventory-page #cancelButton {
+    background: var(--highlight);
+    color: var(--primary);
+}

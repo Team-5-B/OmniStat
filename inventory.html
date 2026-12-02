@@ -11,7 +11,7 @@
         <a href="dashboard.html" class="nav-brand">OmniStat</a>
         <div class="nav-links">
             <a href="dashboard.html">Overview</a>
-            <a href="inventory.html" class="active">Inventory</a>
+            <a href="inventory.html" class="active" aria-current="page">Inventory</a>
             <a href="reports.html">Reports</a>
             <a href="account.html">Account</a>
         </div>
@@ -25,77 +25,81 @@
     </nav>
 
     <!-- Anuska - Sprint 3, Task 5.7 -->
-    <main class="dashboard-container">
+    <main class="dashboard-container inventory-page">
         <h1>Inventory</h1>
         <p>Track your inventory and check stock levels.</p>
-<button type="button" id="addItemButton">
-    Add Item
-</button>
+        <button type="button" id="addItemButton">Add Item</button>
 
-<section id="itemFormSection" hidden>
-    <h2 id="formTitle">Add Item</h2>
+        <section id="itemFormSection" hidden>
+            <h2 id="formTitle">Add Item</h2>
+            <form id="itemForm">
+                <div class="inventory-field">
+                    <label for="itemName">Item Name</label>
+                    <input type="text" id="itemName" required>
+                </div>
+                <div class="inventory-field">
+                    <label for="itemCategory">Category</label>
+                    <select id="itemCategory" required>
+                        <option value="Beverages">Beverages</option>
+                        <option value="Snacks">Snacks</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="inventory-field">
+                    <label for="itemQuantity">Quantity</label>
+                    <input type="number" id="itemQuantity" min="0" required>
+                </div>
+                <div class="inventory-field">
+                    <label for="itemReorder">Reorder Point</label>
+                    <input type="number" id="itemReorder" min="0" required>
+                </div>
+                <div class="inventory-form-actions">
+                    <button type="submit">Save Item</button>
+                    <button type="button" id="cancelButton">Cancel</button>
+                </div>
+            </form>
+        </section>
 
-    <form id="itemForm">
-        <label for="itemName">Item Name:</label>
-        <input type="text" id="itemName" required>
-
-        <label for="itemCategory">Category:</label>
-        <select id="itemCategory" required>
-            <option value="Beverages">Beverages</option>
-            <option value="Snacks">Snacks</option>
-            <option value="Other">Other</option>
-        </select>
-
-        <label for="itemQuantity">Quantity:</label>
-        <input type="number" id="itemQuantity"
-               min="0" required>
-
-        <label for="itemReorder">Reorder Point:</label>
-        <input type="number" id="itemReorder"
-               min="0" required>
-
-        <button type="submit">Save Item</button>
-        <button type="button" id="cancelButton">
-            Cancel
-        </button>
-    </form>
-</section>
-        <section class="inventory-filters">
-            <label for="searchInput">Search items:</label>
-            <input type="text" id="searchInput"
-                   placeholder="Search by item name">
-
-            <label for="categoryFilter">Category:</label>
-            <select id="categoryFilter">
-                <option value="all">All Categories</option>
-                <option value="Beverages">Beverages</option>
-                <option value="Snacks">Snacks</option>
-                <option value="Other">Other</option>
-            </select>
-
-            <label for="stockFilter">Stock:</label>
-            <select id="stockFilter">
-                <option value="all">All Items</option>
-                <option value="low">Low Stock</option>
-            </select>
+        <section class="inventory-filters" aria-label="Inventory filters">
+            <div class="inventory-field">
+                <label for="searchInput">Search items</label>
+                <input type="text" id="searchInput" placeholder="Search by item name">
+            </div>
+            <div class="inventory-field">
+                <label for="categoryFilter">Category</label>
+                <select id="categoryFilter">
+                    <option value="all">All Categories</option>
+                    <option value="Beverages">Beverages</option>
+                    <option value="Snacks">Snacks</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="inventory-field">
+                <label for="stockFilter">Stock</label>
+                <select id="stockFilter">
+                    <option value="all">All Items</option>
+                    <option value="low">Low Stock</option>
+                </select>
+            </div>
         </section>
 
         <section class="inventory-section">
-            <h2>Inventory Items</h2>
-
-            <table class="inventory-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Item Name</th>
-                        <th scope="col">Category</th>
-                        <th scope="col">Quantity</th>
-                        <th scope="col">Reorder Point</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="inventoryBody"></tbody>
-            </table>
+            <h2 id="inventory-items-title">Inventory Items</h2>
+            <div class="inventory-table-scroll" tabindex="0" role="region" aria-labelledby="inventory-items-title">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Item Name</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Reorder Point</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryBody"></tbody>
+                </table>
+            </div>
         </section>
     </main>
 
@@ -150,10 +154,13 @@ function displayInventory() {
         row.insertCell().textContent = item.reorderPoint;
 
         const status = row.insertCell();
-        status.textContent = lowStock ? "Low Stock" : "In Stock";
-        status.className = lowStock ? "low-stock" : "in-stock";
+        const badge = document.createElement("span");
+        badge.textContent = lowStock ? "Low Stock" : "In Stock";
+        badge.className = lowStock ? "low-stock" : "in-stock";
+        status.appendChild(badge);
 
         const actions = row.insertCell();
+        actions.className = "inventory-row-actions";
 
         const editButton = document.createElement("button");
         editButton.textContent = "Edit";
