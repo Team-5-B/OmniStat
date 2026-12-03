@@ -1,0 +1,6 @@
+/* Nicholas - Sprint 2 leftovers: account forms and messages */
+#accountForm, #passwordForm { display: grid; gap: 8px; max-width: 420px; margin: 10px 0; }
+#accountForm button, #passwordForm button { justify-self: start; margin-top: 6px; }
+.dashboard-container .form-message { min-height: 20px; margin: 6px 0 18px; }
+.dashboard-container .form-success { color: #137344; }
+.dashboard-container .form-error { color: #b42318; }
