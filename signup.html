@@ -37,44 +37,65 @@
 const urlParams = new URLSearchParams(window.location.search);
 const inviteCode = urlParams.get("invite");
 
+// Nicholas - Task 4.7: invite signups join the owner's business instead of making a new one.
 if (inviteCode) {
-    document.getElementById("inviteMessage").hidden = false;
-    document.getElementById("inviteMessage").textContent =
-        "You are signing up with an employee invitation.";
-}
-    signupForm.addEventListener("submit", async function(event) {
-        event.preventDefault();
+    const inviteMessage = document.getElementById("inviteMessage");
+    const businessField = document.getElementById("businessName");
+    inviteMessage.hidden = false;
+    inviteMessage.textContent = "Checking your invitation...";
 
-        const businessName = document.getElementById("businessName").value;
-        const ownerName = document.getElementById("ownerName").value;
-        const email = document.getElementById("email").value;
-        const password = document.getElementById("password").value;
+    // Employees don't name a business, so hide that field.
+    businessField.required = false;
+    businessField.hidden = true;
+    document.querySelector('label[for="businessName"]').hidden = true;
+    document.querySelector('label[for="ownerName"]').textContent = "Your Name";
 
-        try {
-            const response = await fetch("/api/auth/register", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    name: ownerName,
-                    business_name: businessName,
-                    email: email,
-                    password: password
-                })
-            });
-
+    fetch("/api/invites/" + encodeURIComponent(inviteCode))
+        .then(async response => {
             const data = await response.json();
-
-            if (response.ok) {
-                window.location.href = "signin.html";
-            } else {
-                alert(data.detail || "Unable to create account.");
+            if (!response.ok) {
+                throw new Error(data.detail || "This invitation isn't valid");
             }
-        } catch (error) {
-            alert("Unable to connect to the server.");
+            inviteMessage.textContent = "You're joining " + data.business_name + " as an employee.";
+        })
+        .catch(error => {
+            inviteMessage.textContent = error.message + ". Ask the owner for a new invite link.";
+            signupForm.querySelector("button[type=submit]").disabled = true;
+        });
+}
+signupForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const businessName = document.getElementById("businessName").value;
+    const ownerName = document.getElementById("ownerName").value;
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    try {
+        // Task 4.7: invite signups go to the invite endpoint, owners go to the normal one.
+        const url = inviteCode ? "/api/auth/register-invite" : "/api/auth/register";
+        const body = inviteCode
+            ? { invite_code: inviteCode, name: ownerName, email: email, password: password }
+            : { name: ownerName, business_name: businessName, email: email, password: password };
+
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+        });
+        const data = await response.json();
+
+        if (response.ok) {
+            window.location.href = "signin.html";
+        } else {
+            alert(data.detail || "Unable to create account.");
         }
-    });
+    } catch (error) {
+        alert("Unable to connect to the server.");
+    }
+});
 </script>
 </body>
 </html>

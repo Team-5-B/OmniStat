@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OmniStat Account</title>
     <link rel="stylesheet" href="style.css">
+    <!-- Nicholas - Sprint 2 leftovers: account form styles -->
+    <link rel="stylesheet" href="account-forms.css">
 </head>
 <body class="app-page">
 
@@ -52,6 +54,36 @@
 </div>
                 <p>Role: <span id="accountRole"></span></p>
             </div>
+        </section>
+        
+        <!-- Nicholas - Sprint 2 leftover: edit name/email and change password -->
+        <section class="card" style="margin-top: 25px;">
+            <h2>Edit Account</h2>
+            <form id="accountForm">
+                <label for="editName">Name:</label>
+                <input type="text" id="editName" required maxlength="255">
+
+                <label for="editEmail">Email:</label>
+                <input type="email" id="editEmail" required>
+
+                <button type="submit">Save Changes</button>
+            </form>
+            <p id="accountFormMessage" class="form-message" role="status" aria-live="polite"></p>
+
+            <h2>Change Password</h2>
+            <form id="passwordForm">
+                <label for="currentPassword">Current Password:</label>
+                <input type="password" id="currentPassword" required autocomplete="current-password">
+
+                <label for="newPassword">New Password:</label>
+                <input type="password" id="newPassword" required minlength="8" autocomplete="new-password">
+
+                <label for="confirmPassword">Confirm New Password:</label>
+                <input type="password" id="confirmPassword" required minlength="8" autocomplete="new-password">
+
+                <button type="submit">Change Password</button>
+            </form>
+            <p id="passwordMessage" class="form-message" role="status" aria-live="polite"></p>
         </section>
         
         <section class="card" style="margin-top: 25px;">
@@ -127,6 +159,15 @@ if (data.role === "owner") {
             const p = document.createElement("p");
             p.textContent = member.name + " - " +
                 member.email + " (" + member.role + ")";
+                        // Nicholas - Sprint 2 leftover: remove button for employees (owners can't be removed here)
+            if (member.role === "employee") {
+                const removeButton = document.createElement("button");
+                removeButton.type = "button";
+                removeButton.textContent = "Remove";
+                removeButton.style.marginLeft = "10px";
+                removeButton.onclick = () => removeMember(member.user_id, member.name, p);
+                p.appendChild(removeButton);
+            }
             teamList.appendChild(p);
         });
 
@@ -230,7 +271,10 @@ if (data.role === "owner") {
             console.error(error);
         });
     });
+
 </script>
+    <!-- Nicholas - Sprint 2 leftovers: account forms and remove button -->
+    <script src="account-forms.js"></script>
     <script src="logout.js"></script>
 </body>
 </html>

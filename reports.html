@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reports - OmniStat</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="sales-intelligence.css">
 <link rel="stylesheet" href="daily-reconciliation.css">
 </head>
 <body class="app-page">
@@ -26,36 +27,143 @@
         </div>
     </nav>
 
-    <!-- Nicholas - Task 2.11: placeholder page layout -->
     <main class="dashboard-container">
-        <h1>Reports</h1>
-        <p>See how your sales are trending over time.</p>
+
+<!-- Sprint 3 Task 6.3: detailed sales analytics. -->
+<section id="sales-intelligence" class="si-shell" aria-labelledby="si-title">
+  <header class="si-hero">
+    <div>
+      <h1 id="si-title">Reports</h1>
+      <p>Understand your store's performance and product mix from uploaded POS sales.</p>
+    </div>
+    <div class="si-actions">
+      <label for="si-range">Date range</label>
+      <select id="si-range" aria-label="Reporting period">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="si-status" id="si-status" role="status" aria-live="polite">Loading your sales data…</div>
+
+  <section class="si-empty" id="si-empty" hidden>
+    <h2>No sales in this period yet</h2>
+    <p id="si-empty-period">Upload a POS report or choose a longer period to start exploring your sales.</p>
+  </section>
+
+  <div class="si-content" id="si-content" hidden>
+    <section class="si-panel-grid">
+      <article class="si-card si-panel" aria-labelledby="si-mix-title">
+        <h2 id="si-mix-title">Product Mix by Category</h2>
+        <p class="si-subtitle">How product categories contribute to positive net sales</p>
+        <div class="si-legend-row">
+          <div class="si-donut" id="si-donut" role="img" aria-label="Sales distribution by category">
+            <div class="si-donut-label">
+              <strong id="si-donut-total">—</strong>
+              <span>Total Net Sales</span>
+            </div>
+          </div>
+          <ul class="si-category-legend" id="si-category-legend"></ul>
+        </div>
+        <p class="si-footer-note" id="si-category-note"></p>
+      </article>
+
+      <article class="si-card si-panel" aria-labelledby="si-products-title">
+        <div class="si-table-head">
+          <div>
+            <h2 id="si-products-title">Top Selling Products</h2>
+            <p class="si-subtitle">Rankings from real uploaded sales, not inventory estimates</p>
+          </div>
+          <label for="si-ranking">
+            <span class="si-subtitle">Rank by </span>
+            <select id="si-ranking">
+              <option value="revenue">Net revenue</option>
+              <option value="units">Units sold</option>
+            </select>
+          </label>
+        </div>
+        <div class="si-table-wrap">
+          <table class="si-table">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Category</th>
+                <th scope="col">Units</th>
+                <th scope="col">Net Sales</th>
+                <th scope="col">Revenue Share</th>
+                <th scope="col">Growth*</th>
+              </tr>
+            </thead>
+            <tbody id="si-products-body"></tbody>
+          </table>
+        </div>
+        <p class="si-footer-note">*Product growth is shown only where the previous period has a positive revenue baseline.</p>
+      </article>
+    </section>
+
+    <section class="si-panel-grid">
+      <article class="si-card si-panel" aria-labelledby="si-insights-title">
+        <h2 id="si-insights-title">Business Insights</h2>
+        <p class="si-subtitle">Data-driven observations to guide your decisions</p>
+        <ul class="si-insights" id="si-insights"></ul>
+      </article>
+
+      <article class="si-card si-panel" aria-labelledby="si-slow-title">
+        <h2 id="si-slow-title">Low-Volume Products to Review</h2>
+        <p class="si-subtitle">Products appearing in uploaded sales with the fewest positive net units. Not proof of excess inventory or low demand.</p>
+        <ul class="si-mini-list" id="si-slow-movers"></ul>
+      </article>
+    </section>
+
+    <section class="si-panel-grid" style="margin-top:17px;">
+      <article class="si-card si-panel" aria-labelledby="si-category-performance-title">
+        <h2 id="si-category-performance-title">Category Performance Comparison</h2>
+        <p class="si-subtitle">Net sales and change versus the preceding equal-length period</p>
+        <div class="si-table-wrap">
+          <table class="si-table">
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col">Net Units</th>
+                <th scope="col">Net Sales</th>
+                <th scope="col">Prior Sales</th>
+                <th scope="col">Growth</th>
+              </tr>
+            </thead>
+            <tbody id="si-category-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="si-card si-panel" aria-labelledby="si-weekday-title">
+        <h2 id="si-weekday-title">Day-of-Week Performance</h2>
+        <p class="si-subtitle">Average net sales per calendar day, including zero-sales days</p>
+        <div id="si-weekday-bars" class="si-weekday-bars"></div>
+      </article>
+    </section>
+
+    <p class="si-disclaimer" id="si-updated"></p>
+    <p class="si-disclaimer">Order count, average order value, profit margin, inventory replenishment and customer retention require additional source data and are intentionally not estimated.</p>
+  </div>
+</section>
+
 <!-- Anuska - Sprint 3, Task 6.4 -->
 <section class="report-export">
     <h2>Export Reports</h2>
     <p>Download your sales and inventory reports as CSV files.</p>
 
-    <button type="button" id="exportSalesButton" disabled>
+    <button type="button" id="exportSalesButton">
         Export Sales CSV
     </button>
 
-    <button type="button" id="exportInventoryButton" disabled>
+    <button type="button" id="exportInventoryButton">
         Export Inventory CSV
     </button>
 
-    <p id="exportMessage" role="status">
-        CSV export will be available once the backend is connected.
-    </p>
+    <p id="exportMessage" role="status"></p>
 </section>
-        <section class="placeholder-card">
-            <span class="coming-soon-badge">Coming in Sprint 2</span>
-            <h2>What this page will do</h2>
-            <ul>
-                <li>Revenue and transactions by day, week, and month</li>
-                <li>Best and worst selling items</li>
-                <li>Comparisons against previous periods</li>
-            </ul>
-        </section>
 
 <section id="daily-reconciliation">
   <h2>Daily Revenue Investigation</h2>
@@ -119,8 +227,66 @@
 
 </main>
 
-    <script src="nav.js"></script>
-    <script src="logout.js"></script>
+<script src="nav.js"></script>
+<script src="logout.js"></script>
+<script src="reports-analytics.js" defer></script>
 <script src="daily-reconciliation.js" defer></script>
+
+<script>
+    // Anuska - Sprint 3, Task 6.4
+    async function exportReport(report) {
+        const message = document.getElementById("exportMessage");
+        const authToken = localStorage.getItem("token");
+        const days = document.getElementById("si-range").value;
+
+        if (!authToken) {
+            window.location.replace("signin.html");
+            return;
+        }
+
+        message.textContent = "Downloading report...";
+
+        try {
+            const response = await fetch(
+                `/api/reports/export?report=${report}&days=${days}`,
+                {
+                    headers: {
+                        "Authorization": "Bearer " + authToken
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to export report.");
+            }
+
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            const disposition = response.headers.get("Content-Disposition");
+            const filename = disposition?.match(/filename="([^"]+)"/);
+
+            link.href = url;
+            link.download = filename ? filename[1] : `omnistat_${report}.csv`;
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            message.textContent = "Report downloaded successfully.";
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    }
+
+    document.getElementById("exportSalesButton")
+        .addEventListener("click", () => exportReport("sales"));
+
+    document.getElementById("exportInventoryButton")
+        .addEventListener("click", () => exportReport("inventory"));
+</script>
+
 </body>
 </html>

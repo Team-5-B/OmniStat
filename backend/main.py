@@ -219,4 +219,8 @@ app.include_router(forecast_router)
 from backend.inventory import router as inventory_router
 app.include_router(inventory_router)
 
+# Nicholas - Task 4.7: employee signup from an invite link
+from backend.invite_signup import router as invite_signup_router
+app.include_router(invite_signup_router)
+
 app.mount("/", FrontendOnlyStaticFiles(directory=".", html=True), name="frontend")
