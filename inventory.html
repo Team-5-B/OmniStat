@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventory - OmniStat</title>
     <link rel="stylesheet" href="style.css">
+    <!-- Nicholas - Task 5.11: count button styles -->
+    <link rel="stylesheet" href="inventory-page.css">
 </head>
 <body class="app-page">
     <nav class="top-nav">
@@ -105,12 +107,11 @@
 
     <script src="nav.js"></script>
     <script src="logout.js"></script>
-
-    <script>
        
 <script>
     // Anuska - Sprint 3, Tasks 5.7 and 5.8
     // Inventory connected to backend API
+    // Nicholas - Task 5.11, + and - buttons that change an item's count by 1.
 
     let items = [];
     let editingId = null;
@@ -199,7 +200,30 @@
 
             row.insertCell().textContent = item.item_name;
             row.insertCell().textContent = item.category || "Other";
-            row.insertCell().textContent = item.current_stock;
+            
+            // Task 5.11, - count + in the quantity cell
+            const quantityCell = row.insertCell();
+            const minusButton = document.createElement("button");
+            minusButton.textContent = "−";
+            minusButton.type = "button";
+            minusButton.className = "count-button";
+            minusButton.setAttribute("aria-label", "Remove one " + item.item_name);
+            minusButton.disabled = item.current_stock === 0;
+            minusButton.onclick = () => adjustCount(item.id, -1);
+
+            const countText = document.createElement("span");
+            countText.className = "count-value";
+            countText.textContent = item.current_stock;
+
+            const plusButton = document.createElement("button");
+            plusButton.textContent = "+";
+            plusButton.type = "button";
+            plusButton.className = "count-button";
+            plusButton.setAttribute("aria-label", "Add one " + item.item_name);
+            plusButton.onclick = () => adjustCount(item.id, 1);
+
+            quantityCell.append(minusButton, countText, plusButton);            
+            
             row.insertCell().textContent = item.reorder_point;
 
             const status = row.insertCell();
@@ -228,6 +252,23 @@
                 actions.textContent = "View only";
             }
         });
+    }
+    
+    // Task 5.11, change the count by 1 and log it in the inventory history
+    async function adjustCount(id, change) {
+        try {
+            const updated = await inventoryRequest("/api/inventory/" + encodeURIComponent(id) + "/adjust", "POST", {
+                change: change,
+                reason: change > 0 ? "Added from inventory page" : "Removed from inventory page"
+            });
+            const index = items.findIndex(item => item.id === id);
+            if (index !== -1) {
+                items[index] = updated;
+            }
+            displayInventory();
+        } catch (error) {
+            alert(error.message);
+        }
     }
 
     // Open add item form

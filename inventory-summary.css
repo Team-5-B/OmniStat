@@ -1,0 +1,25 @@
+/* Nicholas - Task 5.10: dashboard Inventory Items card and low stock alert */
+#inventory-summary { margin-top: 22px; }
+.inv-summary-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+.inv-summary-head a { color: #235ee1; font-size: 13px; font-weight: 700; text-decoration: none; }
+.inv-summary-head a:hover { text-decoration: underline; }
+
+/* Task 5.10: the two numbers */
+.inv-summary-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin: 6px 0 14px; }
+.inv-summary-stats div { padding: 16px 18px; border: 1px solid #e1e8f3; border-radius: 12px; background: #f9fbff; }
+.inv-summary-stats span { display: block; font-size: 13px; font-weight: 700; color: #465675; margin-bottom: 8px; }
+.inv-summary-stats strong { font-size: 28px; color: #121c35; }
+
+/* Task 5.10: low stock alert turns the count and message orange */
+.inv-has-alerts #inv-summary-low { color: #bd4d0d; }
+.inv-has-alerts #inv-summary-status { color: #bd4d0d; font-weight: 700; }
+#inv-summary-status { font-size: 13px; color: #5e6e89; margin: 0 0 8px; }
+
+#inv-summary-list { list-style: none; padding: 0; margin: 0; }
+#inv-summary-list li { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: baseline; padding: 9px 0; border-top: 1px solid #edf1f8; font-size: 14px; color: #15213b; }
+#inv-summary-list li strong { color: #bd4d0d; }
+#inv-summary-list li small { color: #75839b; font-size: 12px; }
+
+@media (max-width: 560px) {
+    .inv-summary-stats { grid-template-columns: 1fr; }
+}
