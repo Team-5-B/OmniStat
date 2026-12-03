@@ -1,0 +1,28 @@
+# Local test environment only; production should use managed PostgreSQL.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: omnistat
+      POSTGRES_USER: omnistat
+      POSTGRES_PASSWORD: ${LOCAL_PG_PASSWORD:?Set LOCAL_PG_PASSWORD in .env}
+    volumes:
+      - sprint4_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U omnistat -d omnistat"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: postgresql://omnistat:${LOCAL_PG_PASSWORD}@db:5432/omnistat
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Provide a valid local JWT_SECRET_KEY in .env}
+      PORT: 8000
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  sprint4_pgdata:

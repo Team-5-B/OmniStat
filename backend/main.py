@@ -215,4 +215,8 @@ app.include_router(advanced_product_router)
 from backend.demand_forecasting import router as forecast_router
 app.include_router(forecast_router)
 
+# Sprint 4 (Task 8.2): inventory-to-sales-product links
+from backend.product_linking import router as product_linking_router
+app.include_router(product_linking_router)
+
 app.mount("/", FrontendOnlyStaticFiles(directory=".", html=True), name="frontend")
