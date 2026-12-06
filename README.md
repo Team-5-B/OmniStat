@@ -71,7 +71,3 @@ Our Team
 - Anuska Subedi - Frontend Lead
 - Sneha Acharya - UI/UX Lead
 
-Current Status
-
-We have finished Sprint 3 and are preparing for Sprint 4 next semester. The project is still in development, and we will continue working on the remaining features and testing.
-
